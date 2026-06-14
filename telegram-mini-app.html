@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini App</title>
+
+  <!-- Telegram Web App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Monetag SDK -->
+  <script src="//libtl.com/sdk.js" data-zone="11144169" data-sdk="show_11144169"></script>
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f0f1a;
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: linear-gradient(135deg, #1a1a2e, #16213e);
+      border: 1px solid #00d4ff33;
+      border-radius: 20px;
+      padding: 32px 24px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      box-shadow: 0 0 40px #00d4ff22;
+    }
+
+    .logo {
+      font-size: 48px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #00d4ff;
+      margin-bottom: 8px;
+    }
+
+    p.subtitle {
+      font-size: 14px;
+      color: #aaaacc;
+      margin-bottom: 28px;
+      line-height: 1.5;
+    }
+
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-bottom: 12px;
+      transition: transform 0.15s, opacity 0.15s;
+    }
+
+    .btn:active { transform: scale(0.97); opacity: 0.85; }
+
+    .btn-primary {
+      background: linear-gradient(90deg, #00d4ff, #0077ff);
+      color: #fff;
+    }
+
+    .btn-secondary {
+      background: linear-gradient(90deg, #ff6b35, #ff3d71);
+      color: #fff;
+    }
+
+    .btn-reward {
+      background: linear-gradient(90deg, #f7971e, #ffd200);
+      color: #111;
+    }
+
+    .status-box {
+      margin-top: 20px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background: #ffffff0f;
+      font-size: 13px;
+      color: #ccccee;
+      min-height: 42px;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .status-box.show { display: block; }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #ffffff15;
+      margin: 20px 0;
+    }
+
+    .footer {
+      margin-top: 24px;
+      font-size: 11px;
+      color: #555577;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="logo">💎</div>
+    <h1>Mini Earn App</h1>
+    <p class="subtitle">Ad দেখো এবং পয়েন্ট আয় করো! প্রতিটি Ad দেখলে তুমি reward পাবে।</p>
+
+    <!-- Pop-under Ad Button -->
+    <button class="btn btn-primary" onclick="showPopAd()">
+      🎯 Ad দেখো (Pop-up)
+    </button>
+
+    <!-- Interstitial Ad Button -->
+    <button class="btn btn-secondary" onclick="showInterstitialAd()">
+      📺 Interstitial Ad দেখো
+    </button>
+
+    <!-- Rewarded Ad Button -->
+    <button class="btn btn-reward" onclick="showRewardedAd()">
+      🏆 Reward নাও (Ad দেখো)
+    </button>
+
+    <hr class="divider" />
+
+    <!-- Status Box -->
+    <div class="status-box" id="statusBox"></div>
+
+    <p class="footer">Powered by Monetag • Zone: 11144169</p>
+  </div>
+
+  <script>
+    // Telegram WebApp initialize
+    if (window.Telegram && window.Telegram.WebApp) {
+      Telegram.WebApp.ready();
+      Telegram.WebApp.expand();
+    }
+
+    function showStatus(msg, color) {
+      var box = document.getElementById('statusBox');
+      box.textContent = msg;
+      box.style.color = color || '#ccccee';
+      box.classList.add('show');
+    }
+
+    // ── Pop-under Ad ──────────────────────────────────────────
+    function showPopAd() {
+      showStatus('⏳ Ad লোড হচ্ছে...', '#00d4ff');
+      try {
+        show_11144169('pop')
+          .then(function () {
+            showStatus('✅ Ad সফলভাবে দেখা হয়েছে!', '#00ff99');
+          })
+          .catch(function (e) {
+            showStatus('⚠️ Ad load হয়নি। আবার চেষ্টা করো।', '#ff6b6b');
+            console.error('Pop Ad Error:', e);
+          });
+      } catch (err) {
+        showStatus('❌ SDK লোড হয়নি। পেজ রিলোড করো।', '#ff3d71');
+      }
+    }
+
+    // ── Interstitial Ad ───────────────────────────────────────
+    function showInterstitialAd() {
+      showStatus('⏳ Interstitial Ad লোড হচ্ছে...', '#ff6b35');
+      try {
+        show_11144169('interstitial')
+          .then(function () {
+            showStatus('✅ Interstitial Ad দেখা শেষ!', '#00ff99');
+          })
+          .catch(function (e) {
+            // Interstitial না থাকলে pop fallback
+            show_11144169('pop')
+              .then(function () {
+                showStatus('✅ Ad দেখা শেষ! (fallback pop)', '#00ff99');
+              })
+              .catch(function () {
+                showStatus('⚠️ Ad পাওয়া যায়নি। পরে চেষ্টা করো।', '#ff6b6b');
+              });
+          });
+      } catch (err) {
+        showStatus('❌ SDK লোড হয়নি। পেজ রিলোড করো।', '#ff3d71');
+      }
+    }
+
+    // ── Rewarded Ad ───────────────────────────────────────────
+    function showRewardedAd() {
+      showStatus('⏳ Reward Ad লোড হচ্ছে...', '#ffd200');
+      try {
+        show_11144169('pop')
+          .then(function () {
+            showStatus('🏆 অভিনন্দন! তুমি reward পেয়েছ!', '#ffd200');
+            // এখানে তোমার reward logic যোগ করো
+            // যেমন: point বাড়ানো, backend call ইত্যাদি
+          })
+          .catch(function (e) {
+            showStatus('⚠️ Ad দেখা হয়নি। Reward পাওয়া যায়নি।', '#ff6b6b');
+            console.error('Rewarded Ad Error:', e);
+          });
+      } catch (err) {
+        showStatus('❌ SDK লোড হয়নি। পেজ রিলোড করো।', '#ff3d71');
+      }
+    }
+
+    // Page load হলেই একটা pop-under চালু (optional)
+    window.addEventListener('load', function () {
+      setTimeout(function () {
+        try {
+          show_11144169('pop').catch(function () {});
+        } catch (e) {}
+      }, 2000); // ২ সেকেন্ড পরে auto pop
+    });
+  </script>
+
+</body>
+</html>
